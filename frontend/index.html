@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<title>AI Prompt Debugger</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+</head>
+
+<body class="bg-slate-900 text-white min-h-screen flex items-center justify-center">
+
+<div class="bg-slate-800 p-10 rounded-xl shadow-xl w-[600px]">
+
+<h1 class="text-3xl font-bold text-center mb-6">
+AI Prompt Debugger
+</h1>
+
+<div class="flex gap-3">
+
+<input
+id="prompt"
+class="flex-1 p-3 rounded bg-slate-700 outline-none"
+placeholder="Enter your prompt..."
+
+>
+
+<button
+id="analyzeBtn"
+class="bg-blue-500 px-5 py-3 rounded hover:bg-blue-600">
+Analyze </button>
+
+</div>
+
+<div class="mt-6 bg-slate-700 p-4 rounded">
+
+<h2 class="font-semibold mb-2">Result</h2>
+
+<div id="result" style="white-space:pre-line;">
+No analysis yet
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+document.getElementById("analyzeBtn").addEventListener("click", async () => {
+
+let prompt = document.getElementById("prompt").value;
+
+try {
+
+let response = await fetch(
+"http://127.0.0.1:8000/debug?prompt=" + encodeURIComponent(prompt)
+);
+
+let data = await response.json();
+
+let issues = Array.isArray(data.issues) ? data.issues.join(", ") : data.issues;
+
+document.getElementById("result").innerText =
+"Score: " + data.score + "\n\n" +
+"Issues: " + issues + "\n\n" +
+"Improved Prompt:\n" + data.improved_prompt;
+
+}
+
+catch(error){
+
+document.getElementById("result").innerText =
+"Error connecting to backend";
+
+}
+
+});
+
+</script>
+
+</body>
+</html>
